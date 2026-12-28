@@ -17,7 +17,7 @@ export default defineConfig({
         { label: 'Architect’s Radar', slug: 'radar' },
         { label: 'Patterns & concepts', slug: 'patterns' },
         { label: 'Technology watchlist', slug: 'watchlist' },
-        { label: 'Editions', collapsed: true, autogenerate: { directory: 'briefings' } },
+        { label: 'Editions', collapsed: true, items: [{ autogenerate: { directory: 'briefings' } }] },
       ],
     }),
   ],
