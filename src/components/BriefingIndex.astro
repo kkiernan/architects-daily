@@ -1,0 +1,94 @@
+---
+import { getCollection } from 'astro:content';
+const { view = 'latest' } = Astro.props;
+const editions = (await getCollection('docs', ({ id, data }) =>
+  id.startsWith('briefings/') && !data.draft && Boolean(data.edition)
+)).sort((a,b) => (b.data.edition ?? '').localeCompare(a.data.edition ?? ''));
+const latest = editions[0];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = (id: string) => `${base}/${id.replace(/\/$/, '')}/`;
+const format = (day?: string) => day
+  ? new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{dateStyle:'long',timeZone:'UTC'}) : '';
+const tagId = (s:string) => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const topics = [...new Set(editions.flatMap(e=>e.data.topics))].sort();
+const months = [...new Set(editions.map(e=>e.data.edition?.slice(0,7)))].filter(Boolean);
+const monthName = (month?: string) => month
+  ? new Date(month+'-01T12:00:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}) : '';
+---
+{view === 'latest' && latest && (
+  <div class="hero-card">
+    <div class="eyebrow">{format(latest.data.edition)} · Latest briefing</div>
+    <h2><a href={url(latest.id)}>{latest.data.title.split(' — ')[0]}</a></h2>
+    <p>{latest.data.description}</p>
+    <ol>{latest.data.summary.map(item => <li>{item}</li>)}</ol>
+    <a class="read" href={url(latest.id)}>Read today's briefing →</a>
+    {latest.data.radar && <div class="radar"><strong>Architect’s Radar</strong><p>{latest.data.radar}</p></div>}
+  </div>
+)}
+{view === 'latest' && editions.length > 1 && (
+  <section>
+    <h2>Recent editions</h2>
+    <div class="edition-list">
+      {editions.slice(1,6).map(e => <a class="edition" href={url(e.id)}>
+        <span class="date">{format(e.data.edition)}</span>
+        <strong>{e.data.title.split(' — ')[0]}</strong>
+        <span>{e.data.description}</span>
+      </a>)}
+    </div>
+    <p><a href={url('archive')}>All editions →</a></p>
+  </section>
+)}
+{view === 'archive' && (
+  <>
+    <p class="meta">{editions.length} editions, newest first.</p>
+    {months.map(month => <section>
+      <h2>{monthName(month)}</h2>
+      <div class="edition-list">
+        {editions.filter(e=>e.data.edition?.startsWith(month!)).map(e=><a class="edition" href={url(e.id)}>
+          <span class="date">{format(e.data.edition)}</span>
+          <strong>{e.data.title.split(' — ')[0]}</strong>
+          <span>{e.data.description}</span>
+        </a>)}
+      </div>
+    </section>)}
+  </>
+)}
+{view === 'topics' && (
+  <>
+    <nav class="tags" aria-label="Topics">{topics.map(topic=><a href={'#'+tagId(topic)}>{topic}</a>)}</nav>
+    {topics.map(topic=><section>
+      <h2 id={tagId(topic)}>{topic}</h2>
+      <div class="edition-list">
+        {editions.filter(e=>e.data.topics.includes(topic)).map(e=><a class="edition compact" href={url(e.id)}>
+          <span class="date">{format(e.data.edition)}</span><strong>{e.data.title.split(' — ')[0]}</strong>
+        </a>)}
+      </div>
+    </section>)}
+  </>
+)}
+{view === 'radar' && editions.filter(e=>e.data.radar).map(e=><section class="radar-entry">
+  <span class="date">{format(e.data.edition)}</span>
+  <h2>{e.data.title.split(' — ')[0]}</h2>
+  <p>{e.data.radar}</p>
+  <a href={url(e.id)+'#architects-radar'}>Explore the architectural implications →</a>
+</section>)}
+<style>
+  .hero-card{border:1px solid var(--sl-color-gray-5);border-radius:1rem;background:var(--sl-color-accent-low);padding:clamp(1.25rem,4vw,2.25rem)}
+  .hero-card h2{font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.15;margin:.55rem 0}
+  .hero-card h2 a{color:var(--sl-color-white);text-decoration:none}
+  .eyebrow,.date,.meta{color:var(--sl-color-gray-2);font-size:.8rem;font-weight:600;letter-spacing:.025em}
+  .hero-card .read{display:inline-flex;padding:.6rem 1rem;border-radius:.5rem;background:var(--sl-color-accent);color:var(--sl-color-black);font-weight:700;text-decoration:none}
+  .radar{padding-top:1rem;margin-top:1.25rem;border-top:1px solid var(--sl-color-gray-4)}
+  .radar p{margin:.25rem 0 0}
+  .edition-list{display:grid;gap:.75rem}
+  .edition-list .edition{display:flex;flex-direction:column;gap:.25rem;text-decoration:none;color:var(--sl-color-gray-2);padding:1rem 1.15rem;border:1px solid var(--sl-color-gray-5);border-radius:.65rem}
+  .edition-list .edition:hover{border-color:var(--sl-color-accent);background:var(--sl-color-accent-low)}
+  .edition strong{color:var(--sl-color-white);font-size:1.05rem}
+  .edition span:last-child{font-size:.9rem}
+  .edition.compact{padding:.75rem 1rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.5rem}
+  .tags a{padding:.3rem .65rem;border-radius:2rem;background:var(--sl-color-accent-low);font-size:.85rem;text-decoration:none}
+  section+section{margin-top:2rem}
+  .radar-entry{border-bottom:1px solid var(--sl-color-gray-5);padding-bottom:1.25rem}
+  .radar-entry h2{margin:.1rem 0;font-size:1.3rem}
+</style>

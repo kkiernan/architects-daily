@@ -1,0 +1,22 @@
+/* Editorial technical notebook, with native Starlight search and navigation. */
+:root {
+  --sl-color-accent-low: #172f44;
+  --sl-color-accent: #81c5ee;
+  --sl-color-accent-high: #d4edff;
+  --sl-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sl-content-width: 52rem;
+  --sl-sidebar-width: 17rem;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e2eef6;
+  --sl-color-accent: #175d8b;
+  --sl-color-accent-high: #103752;
+  --sl-color-white: #172a39;
+  --sl-color-gray-6: #edf1f4;
+  --sl-color-black: #fcfdfe;
+}
+.site-title { font-weight: 720; letter-spacing: -.035em; }
+h1 { letter-spacing: -.045em; font-weight: 760; }
+.sl-markdown-content { line-height: 1.7; }
+.sl-markdown-content h2 { letter-spacing: -.025em; }
+.sl-markdown-content blockquote { border-inline-start-color: var(--sl-color-accent); }
